@@ -849,7 +849,7 @@
     dateForm.addEventListener("submit", (e) => {
       e.preventDefault();
       if (isTodayDate(dateInput.value)) {
-        gateFeedback.textContent = "¡Correcto! Hoy es el cumpleaños de mamá.";
+        gateFeedback.textContent = "¡Correcto! Hoy es tu cumpleaños.";
         gateFeedback.classList.add("success");
         unlockWrap.classList.add("show");
         launchCelebration(80);
