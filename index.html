@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¡Feliz Cumpleaños, Mamá!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #fbf7f2;
+      --bg-card: #fffdfa;
+      --ink-main: #2a2124;
+      --ink-soft: #6c5b60;
+      --accent-rose: #b85d6b;
+      --accent-gold: #c99e52;
+      --accent-sage: #7c9078;
+      --border-soft: rgba(184, 93, 107, 0.18);
+      --shadow-soft: 0 20px 50px rgba(42, 33, 36, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(201, 158, 82, 0.13), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(184, 93, 107, 0.13), transparent 45%),
+        var(--bg-cream);
+      color: var(--ink-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.75;
+    }
+
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .gate-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(201, 158, 82, 0.18), transparent 60%),
+        linear-gradient(160deg, #fdf9f4 0%, #f4eae0 100%);
+      transition: opacity 0.7s ease, visibility 0.7s ease, transform 0.7s ease;
+    }
+
+    .gate-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+
+    .gate-card {
+      max-width: 490px;
+      width: 100%;
+      text-align: center;
+      background: rgba(255, 253, 250, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-soft);
+      border-radius: 28px;
+      padding: 42px 30px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .gate-eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .gate-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.1rem, 5vw, 2.9rem);
+      font-weight: 600;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .gate-subtitle {
+      color: var(--ink-soft);
+      font-size: 0.95rem;
+      margin-bottom: 22px;
+    }
+
+    .date-input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .date-input {
+      flex: 1;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(184, 93, 107, 0.28);
+      background: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.96rem;
+      color: var(--ink-main);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .date-input:focus {
+      border-color: var(--accent-rose);
+      box-shadow: 0 0 0 3px rgba(184, 93, 107, 0.14);
+    }
+
+    .btn-check {
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: none;
+      background: var(--ink-main);
+      color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-check:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .gate-feedback {
+      min-height: 22px;
+      font-size: 0.88rem;
+      color: var(--accent-rose);
+      margin-bottom: 16px;
+    }
+
+    .gate-feedback.success {
+      color: #3f7a5a;
+      font-weight: 500;
+    }
+
+    .unlock-btn-wrap {
+      display: none;
+      animation: fadeUp 0.45s ease forwards;
+    }
+
+    .unlock-btn-wrap.show {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent-rose), #9c4755);
+      color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 500;
+      font-size: 0.98rem;
+      padding: 14px 28px;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(184, 93, 107, 0.28);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(184, 93, 107, 0.35);
+    }
+
+    .page-wrapper {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.85s ease 0.15s, transform 0.85s ease 0.15s;
+      padding-bottom: 100px;
+    }
+
+    .page-wrapper.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .top-carousel {
+      position: relative;
+      width: 100%;
+      height: min(68vh, 540px);
+      min-height: 330px;
+      overflow: hidden;
+      background: #231a1d;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .carousel-track {
+      display: flex;
+      height: 100%;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide {
+      min-width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .slide-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(24, 17, 20, 0.72) 0%,
+        rgba(24, 17, 20, 0.16) 45%,
+        rgba(24, 17, 20, 0.2) 100%
+      );
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      text-align: center;
+      padding: 36px 24px 54px;
+      color: #fff;
+    }
+
+    .slide-caption {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.45rem, 3.2vw, 2.35rem);
+      font-style: italic;
+      max-width: 760px;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .carousel-dots {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 9px;
+      z-index: 5;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+
+    .dot.active {
+      width: 26px;
+      background: #fff;
+    }
+
+    .content-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 46px 20px 0;
+    }
+
+    .hero-header {
+      text-align: center;
+      margin-bottom: 44px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .hero-header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      font-weight: 600;
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+
+    .hero-header p {
+      color: var(--ink-soft);
+      max-width: 560px;
+      margin: 0 auto 20px;
+    }
+
+    .music-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(201, 158, 82, 0.45);
+      background: rgba(255, 253, 250, 0.88);
+      color: var(--ink-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .music-pill:hover {
+      background: rgba(201, 158, 82, 0.14);
+      transform: translateY(-1px);
+    }
+
+    .letter-stage {
+      display: grid;
+      grid-template-columns: minmax(150px, 210px) minmax(0, 700px) minmax(150px, 210px);
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .side-photo {
+      background: #fff;
+      padding: 10px 10px 24px;
+      border-radius: 14px;
+      box-shadow: 0 14px 32px rgba(42, 33, 36, 0.1);
+      border: 1px solid rgba(184, 93, 107, 0.12);
+      transition: transform 0.35s ease;
+    }
+
+    .side-photo.left {
+      transform: rotate(-4deg);
+    }
+
+    .side-photo.right {
+      transform: rotate(4deg);
+    }
+
+    .side-photo:hover {
+      transform: rotate(0deg) translateY(-4px);
+    }
+
+    .side-photo img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .side-photo-caption {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 0.98rem;
+      color: var(--ink-soft);
+      text-align: center;
+      margin-top: 8px;
+      line-height: 1.25;
+    }
+
+    .letter-section {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 28px;
+      padding: clamp(32px, 6vw, 58px);
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+
+    .letter-bg-photo {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0.14;
+      filter: saturate(0.85) contrast(0.95);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .letter-bg-veil {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 253, 250, 0.72) 0%,
+        rgba(255, 253, 250, 0.58) 50%,
+        rgba(255, 253, 250, 0.78) 100%
+      );
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .floral-corner {
+      position: absolute;
+      width: 84px;
+      height: 84px;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.85;
+      animation: gentleSway 5.5s ease-in-out infinite;
+    }
+
+    .floral-corner.top-left {
+      top: 8px;
+      left: 8px;
+    }
+
+    .floral-corner.bottom-right {
+      bottom: 8px;
+      right: 8px;
+      animation: gentleSwayBottom 5.5s ease-in-out infinite -2.5s;
+    }
+
+    @keyframes gentleSway {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(2.5deg) scale(1.03); }
+    }
+
+    @keyframes gentleSwayBottom {
+      0%, 100% { transform: rotate(180deg) scale(1); }
+      50% { transform: rotate(182.5deg) scale(1.03); }
+    }
+
+    .letter-content {
+      position: relative;
+      z-index: 3;
+    }
+
+    .letter-greeting {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.9rem;
+      font-style: italic;
+      color: var(--accent-rose);
+      margin-bottom: 20px;
+      min-height: 2.2rem;
+    }
+
+    .letter-body p {
+      margin-bottom: 18px;
+      font-size: 1.03rem;
+      color: var(--ink-main);
+      min-height: 1.4em;
+    }
+
+    .typing-cursor::after {
+      content: "|";
+      display: inline-block;
+      margin-left: 2px;
+      color: var(--accent-rose);
+      animation: blink 0.85s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .letter-sign {
+      margin-top: 26px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.55rem;
+      color: var(--ink-main);
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    .letter-sign.visible {
+      opacity: 1;
+    }
+
+    .letter-sign span {
+      display: block;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.92rem;
+      color: var(--ink-soft);
+      margin-top: 4px;
+    }
+
+    @media (max-width: 980px) {
+      .letter-stage {
+        grid-template-columns: 1fr;
+        max-width: 680px;
+        margin: 0 auto;
+        gap: 24px;
+      }
+
+      .side-photos-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      .side-photo.left,
+      .side-photo.right {
+        transform: rotate(0deg);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .side-photos-row {
+        grid-template-columns: 1fr;
+        max-width: 280px;
+        margin: 0 auto;
+      }
+
+      .floral-corner {
+        width: 64px;
+        height: 64px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx-canvas"></canvas>
+
+  <audio id="customAudio" loop src=""></audio>
+
+  <div class="gate-overlay" id="gateOverlay" role="dialog" aria-modal="true">
+    <div class="gate-card">
+      <div class="gate-eyebrow">Un detalle preparado para ti</div>
+      <h2 class="gate-title">¿Sabes qué fecha es hoy?</h2>
+      <p class="gate-subtitle">
+        Escribe la fecha de hoy para desbloquear tu sorpresa.
+      </p>
+
+      <form class="date-input-group" id="dateForm">
+        <input
+          type="text"
+          id="dateInput"
+          class="date-input"
+          placeholder="día/mes/año"
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="btn-check">Comprobar</button>
+      </form>
+
+      <div class="gate-feedback" id="gateFeedback"></div>
+
+      <div class="unlock-btn-wrap" id="unlockWrap">
+        <button type="button" class="btn-primary" id="enterBtn">
+          ¡Así es! Es tu cumpleaños ✨
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <main class="page-wrapper" id="mainContent">
+    <section class="top-carousel" id="topCarousel" aria-label="Carrusel de recuerdos">
+      <div class="carousel-track" id="carouselTrack">
+        <div class="slide">
+          <img src="./yor1.jpeg" alt="Recuerdo de mamá 1" />
+          <div class="slide-overlay">
+            <p class="slide-caption">Celebrando 43 años de vida</p>
+          </div>
+        </div>
+        <div class="slide">
+          <img src="./yor2.jpeg" alt="Recuerdo de mamá 2" />
+          <div class="slide-overlay">
+            <p class="slide-caption">Por cada anécdota compartida y cada lugar recorrido contigo</p>
+          </div>
+        </div>
+        <div class="slide">
+          <img src="./yor3.jpeg" alt="Recuerdo de mamá 3" />
+          <div class="slide-overlay">
+            <p class="slide-caption">Feliz cumpleaños a la mejor persona del mundo</p>
+          </div>
+        </div>
+          <div class="slide">
+          <img src="./yor4.jpeg" alt="Recuerdo de mamá 4" />
+          <div class="slide-overlay">
+            <p class="slide-caption">Te amo, mami</p>
+          </div>
+        </div>
+          <div class="slide">
+          <img src="./yor5.jpeg" alt="Recuerdo de mamá 5" />
+          <div class="slide-overlay">
+            <p class="slide-caption">Otro añito más contigo</p>
+          </div>
+        </div>
+          <div class="slide">
+          <img src="./yor6.jpeg" alt="Recuerdo de mamá 6" />
+          <div class="slide-overlay">
+            <p class="slide-caption">La mejor mamá del universo</p>
+          </div>
+        </div>
+          <div class="slide">
+          <img src="./yor7.jpeg" alt="Recuerdo de mamá 7" />
+          <div class="slide-overlay">
+            <p class="slide-caption">Mi ejemplo a seguir</p>
+          </div>
+        </div>
+          <div class="slide">
+          <img src="./yor8.jpeg" alt="Recuerdo de mamá 8" />
+          <div class="slide-overlay">
+            <p class="slide-caption">No olvides lo mucho que te amo a pesar de todo</p>
+          </div>
+        </div>
+          <div class="slide">
+          <img src="./yor9.jpeg" alt="Recuerdo de mamá 9" />
+          <div class="slide-overlay">
+            <p class="slide-caption">El ángel que Dios me mandó</p>
+          </div>
+        </div>
+          <div class="slide">
+          <img src="./yor10.jpeg" alt="Recuerdo de mamá 10" />
+          <div class="slide-overlay">
+            <p class="slide-caption">Mi mejor compañía</p>
+          </div>
+        </div>
+          <div class="slide">
+          <img src="./yor11.jpeg" alt="Recuerdo de mamá 11" />
+          <div class="slide-overlay">
+            <p class="slide-caption">Mi mejor amiga</p>
+          </div>
+        </div>
+          <div class="slide">
+          <img src="./yor12.jpeg" alt="Recuerdo de mamá 12" />
+          <div class="slide-overlay">
+            <p class="slide-caption">Te amo, mami</p>
+          </div>
+        </div>
+          <div class="slide">
+          <img src="./yor13.jpeg" alt="Recuerdo de mamá 13" />
+          <div class="slide-overlay">
+            <p class="slide-caption">:3</p>
+          </div>
+        </div>
+          <div class="slide">
+          <img src="./yor14.jpeg" alt="Recuerdo de mamá 14" />
+          <div class="slide-overlay">
+            <p class="slide-caption">La mejor mami</p>
+          </div>
+        </div>
+          <div class="slide">
+          <img src="./yor15.jpeg" alt="Recuerdo de mamá 15" />
+          <div class="slide-overlay">
+            <p class="slide-caption">Mi superheroína</p>
+          </div>
+        </div>
+          <div class="slide">
+          <img src="./yor16.jpeg" alt="Recuerdo de mamá 16" />
+          <div class="slide-overlay">
+            <p class="slide-caption">Felizzz cumpleee</p>
+          </div>  
+        </div>
+      </div>
+      <div class="carousel-dots" id="carouselDots"></div>
+    </section>
+
+    <div class="content-container">
+      <header class="hero-header">
+        <div class="hero-badge" id="heroDateBadge">Feliz Cumpleaños</div>
+        <h1>¡Feliz Cumpleaños, <span id="birthdayName">Yorcelis</span>!</h1>
+        <p>Celebrando tus 43 años, tu corazón noble y la fortuna de tenerte como mamá.</p>
+        <button type="button" class="music-pill" id="musicBtn">
+          <span id="musicIcon">♪</span>
+          <span id="musicLabel">Activar melodía suave</span>
+        </button>
+      </header>
+
+      <div class="letter-stage">
+        <aside class="side-photo left" aria-label="Foto lateral izquierda">
+          <img id="leftPhotoImg" src="./yor22.jpeg" alt="Foto lateral izquierda" />
+          <p class="side-photo-caption" id="leftPhotoCaption">43 años de vida</p>
+        </aside>
+
+        <article class="letter-section">
+          <div class="letter-bg-photo" id="letterBgPhoto"></div>
+          <div class="letter-bg-veil"></div>
+
+          <svg class="floral-corner top-left" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <path d="M12 88 C25 58, 52 30, 86 14" stroke="#7c9078" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M32 62 C22 54, 18 42, 26 34 C34 40, 36 52, 32 62 Z" fill="#8fa38b" opacity="0.75"/>
+            <path d="M52 40 C48 28, 54 18, 66 18 C68 28, 62 38, 52 40 Z" fill="#8fa38b" opacity="0.75"/>
+            <circle cx="44" cy="48" r="8" fill="#e5a9b4" opacity="0.85"/>
+            <circle cx="52" cy="42" r="8" fill="#d98b9b" opacity="0.8"/>
+            <circle cx="48" cy="55" r="8" fill="#eab8c2" opacity="0.8"/>
+            <circle cx="48" cy="48" r="3.5" fill="#c99e52"/>
+          </svg>
+
+          <svg class="floral-corner bottom-right" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <path d="M12 88 C25 58, 52 30, 86 14" stroke="#7c9078" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M32 62 C22 54, 18 42, 26 34 C34 40, 36 52, 32 62 Z" fill="#8fa38b" opacity="0.75"/>
+            <path d="M52 40 C48 28, 54 18, 66 18 C68 28, 62 38, 52 40 Z" fill="#8fa38b" opacity="0.75"/>
+            <circle cx="44" cy="48" r="8" fill="#e5a9b4" opacity="0.85"/>
+            <circle cx="52" cy="42" r="8" fill="#d98b9b" opacity="0.8"/>
+            <circle cx="48" cy="55" r="8" fill="#eab8c2" opacity="0.8"/>
+            <circle cx="48" cy="48" r="3.5" fill="#c99e52"/>
+          </svg>
+
+          <div class="letter-content">
+            <div class="letter-greeting" id="letterGreeting"></div>
+            <div class="letter-body" id="letterBody"></div>
+            <div class="letter-sign" id="letterSign">
+              Te amo, mami
+              <span id="senderName">Tu hija</span>
+            </div>
+          </div>
+        </article>
+
+        <aside class="side-photo right" aria-label="Foto lateral derecha">
+          <img id="rightPhotoImg" src="./yor23.jpeg" alt="Foto lateral derecha" />
+          <p class="side-photo-caption" id="rightPhotoCaption">Yorcelis Barrios</p>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const PERSON_NAME = "Yorcelis";
+    const SENDER_NAME = "Con todo mi amor, Aracelys";
+
+    const LETTER_BG_PHOTO_URL = "./yor24.jpeg";
+
+    const LEFT_PHOTO_URL = "./yor22.jpeg";
+    const LEFT_PHOTO_CAPTION = "43 años de vida";
+
+    const RIGHT_PHOTO_URL = "./yor23.jpeg";
+    const RIGHT_PHOTO_CAPTION = "Yorcelis Barrios";
+
+    const CAROUSEL_INTERVAL_MS = 3000;
+
+    const LETTER_GREETING_TEXT = "Mamá,";
+    const LETTER_PARAGRAPHS = [
+      "Mamá, hoy cumples ya 43 años, donde has vivido muchas cosas que te han formado como mujer, madre, abuela y persona.",
+      "Hoy es una fecha muy especial porque gracias a mis abuelos que tuvieron ese hermoso ser que ha vivido rodeada de personas que la aman, de amistades verdaderas, de esa persona que tengo la fortuna de llamar mi mamá y esas anécdotas de tu infancia que nunca me canso de escuchar y recorrer esos lugares contigo, de compartir tus logros como míos y mis logros que gracias a todo tu esfuerzo también te pertenecen.",
+      "Feliz cumpleaños a la mejor persona del mundo la señora Yorcelis Barrios, mi mamá."
+    ];
+
+    document.getElementById("birthdayName").textContent = PERSON_NAME;
+    document.getElementById("senderName").textContent = SENDER_NAME;
+    document.getElementById("letterBgPhoto").style.backgroundImage = `url("${LETTER_BG_PHOTO_URL}")`;
+    document.getElementById("leftPhotoImg").src = LEFT_PHOTO_URL;
+    document.getElementById("leftPhotoCaption").textContent = LEFT_PHOTO_CAPTION;
+    document.getElementById("rightPhotoImg").src = RIGHT_PHOTO_URL;
+    document.getElementById("rightPhotoCaption").textContent = RIGHT_PHOTO_CAPTION;
+
+    if (window.innerWidth <= 980) {
+      const stage = document.querySelector(".letter-stage");
+      const leftSide = document.querySelector(".side-photo.left");
+      const rightSide = document.querySelector(".side-photo.right");
+      const row = document.createElement("div");
+      row.className = "side-photos-row";
+      row.appendChild(leftSide);
+      row.appendChild(rightSide);
+      stage.appendChild(row);
+    }
+
+    const now = new Date();
+    const day = now.getDate();
+    const monthIndex = now.getMonth();
+    const monthNum = monthIndex + 1;
+    const year = now.getFullYear();
+
+    const monthNames = [
+      "enero", "febrero", "marzo", "abril", "mayo", "junio",
+      "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+    ];
+    const currentMonthName = monthNames[monthIndex];
+
+    const formattedFullDate = new Intl.DateTimeFormat("es-ES", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    }).format(now);
+
+    const capitalizedFullDate =
+      formattedFullDate.charAt(0).toUpperCase() + formattedFullDate.slice(1);
+    document.getElementById("heroDateBadge").textContent = `✦ ${capitalizedFullDate} ✦`;
+
+    function normalizeText(str) {
+      return str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function isTodayDate(rawInput) {
+      const clean = normalizeText(rawInput);
+      if (!clean) return false;
+
+      const d2 = String(day).padStart(2, "0");
+      const m2 = String(monthNum).padStart(2, "0");
+      const y2 = String(year).slice(-2);
+
+      const validPatterns = new Set([
+        `${day}/${monthNum}/${year}`,
+        `${d2}/${m2}/${year}`,
+        `${day}/${monthNum}/${y2}`,
+        `${d2}/${m2}/${y2}`,
+        `${day}-${monthNum}-${year}`,
+        `${d2}-${m2}-${year}`,
+        `${day}-${monthNum}-${y2}`,
+        `${d2}-${m2}-${y2}`,
+        `${day} de ${currentMonthName} de ${year}`,
+        `${d2} de ${currentMonthName} de ${year}`,
+        `${day} de ${currentMonthName}`,
+        `${d2} de ${currentMonthName}`,
+        `${day} ${currentMonthName} ${year}`,
+        `${day} ${currentMonthName}`,
+        `${currentMonthName} ${day}`,
+        `${currentMonthName} ${day} de ${year}`
+      ]);
+
+      return validPatterns.has(clean);
+    }
+
+    const dateForm = document.getElementById("dateForm");
+    const dateInput = document.getElementById("dateInput");
+    const gateFeedback = document.getElementById("gateFeedback");
+    const unlockWrap = document.getElementById("unlockWrap");
+
+    dateForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (isTodayDate(dateInput.value)) {
+        gateFeedback.textContent = "¡Correcto! Hoy es el cumpleaños de mamá.";
+        gateFeedback.classList.add("success");
+        unlockWrap.classList.add("show");
+        launchCelebration(80);
+      } else {
+        gateFeedback.classList.remove("success");
+        gateFeedback.textContent = `Casi... pista: hoy es ${day} de ${currentMonthName}.`;
+      }
+    });
+
+    const canvas = document.getElementById("fx-canvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    let animId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    const palette = ["#b85d6b", "#c99e52", "#e5a9b4", "#f3d28b", "#9b6575", "#fff3d1"];
+
+    function launchCelebration(count = 140) {
+      for (let i = 0; i < count; i++) {
+        const isSparkle = Math.random() < 0.4;
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 180,
+          size: isSparkle ? 4 + Math.random() * 6 : 6 + Math.random() * 7,
+          vx: (Math.random() - 0.5) * 2.8,
+          vy: 1.5 + Math.random() * 2.8,
+          rotation: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.1,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          isSparkle,
+          alpha: 1,
+          twinklePhase: Math.random() * Math.PI * 2
+        });
+      }
+      if (!animId) animateParticles();
+    }
+
+    function drawStar4(x, y, radius, alpha, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      const inner = radius * 0.28;
+      for (let i = 0; i < 8; i++) {
+        const r = i % 2 === 0 ? radius : inner;
+        const angle = (i * Math.PI) / 4;
+        const px = Math.cos(angle) * r;
+        const py = Math.sin(angle) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      particles.forEach((p) => {
+        p.x += p.vx + Math.sin(p.twinklePhase) * 0.45;
+        p.y += p.vy;
+        p.rotation += p.vRot;
+        p.twinklePhase += 0.08;
+
+        if (p.y > canvas.height * 0.8) {
+          p.alpha -= 0.018;
+        }
+
+        if (p.isSparkle) {
+          const twinkle = 0.55 + 0.45 * Math.sin(p.twinklePhase * 2);
+          drawStar4(p.x, p.y, p.size * twinkle, p.alpha, "#f5d488");
+        } else {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          ctx.restore();
+        }
+      });
+
+      particles = particles.filter((p) => p.y < canvas.height + 40 && p.alpha > 0.02);
+
+      if (particles.length > 0) {
+        animId = requestAnimationFrame(animateParticles);
+      } else {
+        animId = null;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    const topCarousel = document.getElementById("topCarousel");
+    const track = document.getElementById("carouselTrack");
+    const slides = Array.from(track.children);
+    const dotsContainer = document.getElementById("carouselDots");
+    let currentIndex = 0;
+    let autoplayTimer = null;
+
+    slides.forEach((_, idx) => {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "dot" + (idx === 0 ? " active" : "");
+      dot.setAttribute("aria-label", `Foto ${idx + 1}`);
+      dot.addEventListener("click", () => {
+        goToSlide(idx);
+        restartAutoplay();
+      });
+      dotsContainer.appendChild(dot);
+    });
+
+    const dots = Array.from(dotsContainer.children);
+
+    function goToSlide(index) {
+      currentIndex = (index + slides.length) % slides.length;
+      track.style.transform = `translateX(-${currentIndex * 100}%)`;
+      dots.forEach((d, i) => d.classList.toggle("active", i === currentIndex));
+    }
+
+    function startAutoplay() {
+      stopAutoplay();
+      autoplayTimer = setInterval(() => {
+        goToSlide(currentIndex + 1);
+      }, CAROUSEL_INTERVAL_MS);
+    }
+
+    function stopAutoplay() {
+      if (autoplayTimer) clearInterval(autoplayTimer);
+    }
+
+    function restartAutoplay() {
+      startAutoplay();
+    }
+
+    topCarousel.addEventListener("mouseenter", stopAutoplay);
+    topCarousel.addEventListener("mouseleave", startAutoplay);
+
+    const greetingEl = document.getElementById("letterGreeting");
+    const bodyEl = document.getElementById("letterBody");
+    const signEl = document.getElementById("letterSign");
+    let typingStarted = false;
+
+    function typeText(element, text, speed = 26) {
+      return new Promise((resolve) => {
+        element.classList.add("typing-cursor");
+        let i = 0;
+        function step() {
+          element.textContent = text.slice(0, i);
+          i++;
+          if (i <= text.length) {
+            setTimeout(step, speed);
+          } else {
+            element.classList.remove("typing-cursor");
+            resolve();
+          }
+        }
+        step();
+      });
+    }
+
+    async function animateLetter() {
+      if (typingStarted) return;
+      typingStarted = true;
+
+      await typeText(greetingEl, LETTER_GREETING_TEXT, 40);
+      await new Promise((r) => setTimeout(r, 240));
+
+      for (const paragraphText of LETTER_PARAGRAPHS) {
+        const p = document.createElement("p");
+        bodyEl.appendChild(p);
+        await typeText(p, paragraphText, 21);
+        await new Promise((r) => setTimeout(r, 260));
+      }
+
+      signEl.classList.add("visible");
+    }
+
+    const musicBtn = document.getElementById("musicBtn");
+    const musicIcon = document.getElementById("musicIcon");
+    const musicLabel = document.getElementById("musicLabel");
+    const customAudio = document.getElementById("customAudio");
+
+    let audioCtx = null;
+    let musicInterval = null;
+    let isPlayingMusic = false;
+
+    const gentleNotes = [
+      261.63, 329.63, 392.00, 493.88,
+      523.25, 493.88, 392.00, 329.63,
+      293.66, 349.23, 440.00, 523.25,
+      440.00, 349.23, 329.63, 293.66
+    ];
+    let noteStep = 0;
+
+    function playSoftTone(freq) {
+      if (!audioCtx) return;
+      const nowTime = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, nowTime);
+
+      gain.gain.setValueAtTime(0.0001, nowTime);
+      gain.gain.exponentialRampToValueAtTime(0.045, nowTime + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, nowTime + 1.25);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(nowTime);
+      osc.stop(nowTime + 1.3);
+    }
+
+    async function toggleMusic() {
+      const hasCustomFile =
+        customAudio.getAttribute("src") && customAudio.getAttribute("src").trim() !== "";
+
+      if (hasCustomFile) {
+        if (!isPlayingMusic) {
+          await customAudio.play();
+          isPlayingMusic = true;
+          musicIcon.textContent = "❚❚";
+          musicLabel.textContent = "Pausar canción";
+        } else {
+          customAudio.pause();
+          isPlayingMusic = false;
+          musicIcon.textContent = "♪";
+          musicLabel.textContent = "Reproducir canción";
+        }
+        return;
+      }
+
+      if (!isPlayingMusic) {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+          await audioCtx.resume();
+        }
+        isPlayingMusic = true;
+        musicIcon.textContent = "❚❚";
+        musicLabel.textContent = "Pausar melodía";
+        playSoftTone(gentleNotes[noteStep % gentleNotes.length]);
+        noteStep++;
+        musicInterval = setInterval(() => {
+          playSoftTone(gentleNotes[noteStep % gentleNotes.length]);
+          noteStep++;
+        }, 680);
+      } else {
+        isPlayingMusic = false;
+        clearInterval(musicInterval);
+        musicIcon.textContent = "♪";
+        musicLabel.textContent = "Activar melodía suave";
+      }
+    }
+
+    musicBtn.addEventListener("click", toggleMusic);
+
+    const gateOverlay = document.getElementById("gateOverlay");
+    const mainContent = document.getElementById("mainContent");
+    const enterBtn = document.getElementById("enterBtn");
+
+    enterBtn.addEventListener("click", async () => {
+      gateOverlay.classList.add("hidden");
+      mainContent.classList.add("visible");
+
+      startAutoplay();
+
+      launchCelebration(160);
+      setTimeout(() => launchCelebration(80), 650);
+      setInterval(() => {
+        if (mainContent.classList.contains("visible")) {
+          launchCelebration(24);
+        }
+      }, 6500);
+
+      if (!isPlayingMusic) {
+        try {
+          await toggleMusic();
+        } catch (_) {}
+      }
+
+      setTimeout(animateLetter, 550);
+    });
+  </script>
+</body>
+</html>
